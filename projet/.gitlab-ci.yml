@@ -1,0 +1,38 @@
+stages:
+  - setup
+  - monitoring
+  - webapp
+  - all
+
+variables:
+  ANSIBLE_HOST_KEY_CHECKING: "False"
+
+.ansible_base:
+  image: pyhton:3.11-slim
+  before_script:
+    - pip install ansible
+    - evale $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' |ssh-add -
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - echo "$VAULT_PASSWORD" > .vault_pass
+
+run_setup:
+  extends: .ansible_base
+  stage: setup
+  script:
+    - ansible-playbook -i inventory/hosts.ini playbooks/setup.yml --vault_pass
+   when: manual
+
+run_monitoring:
+  extends: .ansible_base
+  stage: monitoring
+  script:
+   - ansible-playbook -i inventory/host.ini playbooks/monitoring.yml --vault-password-fils .vault_pass
+  when: manual
+
+run_webapp:
+  extends: .ansible_base
+  stage: webapp
+  script:
+   - ansible-playbook -i inventory/host.ini playbooks/.yml --vault-password-fils .vault_pass
+

@@ -1,0 +1,46 @@
+---
+- name: Mettre a jour le système
+  apt:
+     update_cache: yes
+     upgrade: dist
+- name: Configurer le timezone
+  timezone:
+      name: Europe/Paris
+
+- name: Configurer les locales
+  locale_gen:
+    name: fr_FR.UTF-8
+    state: present
+
+- name: Intsallation des outils d'administration
+  apt:
+    name:
+      - curl
+      - wget
+      - git
+      - net-tools
+      - htop
+    state: present
+- name: Creer l'utilisateur devops
+  user:
+    name: devops
+    shell: /bin/bash
+    home: /home/devops
+    create_home: yes
+    groups: sudo
+    append: yes
+
+- name: Cle ssh utilisateur devops
+  authorized_key:
+      user: devops
+      key: "{{ devops_ssh_public_key}}"
+      state: present
+
+- name: Permissions du répértoire home
+  file:
+    path: /home/devops
+    owner: devops
+    group: devops
+    mode: '0750'
+    state: directory
+

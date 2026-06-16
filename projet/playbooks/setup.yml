@@ -1,0 +1,8 @@
+---
+- name: Configuration de la machine cible
+  hosts: debian_servers
+  become: true
+  vars_files:
+    - ../vault.yaml
+  roles:
+    - role: ../roles/common

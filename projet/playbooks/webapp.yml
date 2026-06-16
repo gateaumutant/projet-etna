@@ -1,0 +1,8 @@
+---
+- name: WEBapp
+  hosts: debian_servers
+  become: true
+  vars_files:
+    - ../vault.yaml
+  roles:
+    - ../roles/webapp

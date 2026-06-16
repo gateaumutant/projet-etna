@@ -1,0 +1,52 @@
+---
+- name: Installer Nginx
+  apt:
+    name: nginx
+    state: present
+
+- name: Creer le repertoire de l'application
+  file:
+    path: /var/www/app
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: deployer la page web
+  copy:
+    content: |
+      <!DOCTYPE html>
+      <html lang="fr">
+      <head><meta charset="UTF-8"><title>Hello TIC-MEP3</title></head>
+      <body>
+        <h1>Hello Tic-MEP3</h1>
+        <p>Deploye automatiquement via Ansible + Gitlab CI</p>
+      </body>
+      </html>
+    dest: /var/www/app/index.html
+    owner: www-data
+    group: www-data
+
+- name: Configurer Nginx pour servir l'app
+  copy:
+    content: |
+      server {
+        listen 80;
+        root /var/www/app;
+        index index.html;
+      }
+    dest: /etc/nginx/sites-available/app
+  notify: Reload nginx
+
+- name: Activer le site
+  file:
+    src: /etc/nginx/sites-available/app
+    dest: /etc/nginx/sites-enabled/app
+    state: link
+  notify: Reload nginx
+
+- name: Demarrer Nginx
+  systemd:
+    name: nginx
+    state: started
+    enabled: yes
